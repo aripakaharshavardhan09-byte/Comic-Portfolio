@@ -1,0 +1,211 @@
+/* Executive / Printable Recruiter View (?view=recruiter) */
+.recruiter-page {
+  min-height: 100svh;
+  background: #f5f2ec;
+  color: #161412;
+  font-family: var(--font-sans);
+}
+
+.recruiter-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #141212;
+  color: #f8f1e6;
+  border-bottom: 1px solid rgba(255, 180, 84, 0.35);
+}
+
+.recruiter-toolbar-inner {
+  width: min(100%, 980px);
+  margin-inline: auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.recruiter-toolbar-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffb454;
+}
+
+.recruiter-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.recruiter-sheet {
+  width: min(100% - 2rem, 920px);
+  margin: 2rem auto 4rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: #ffffff;
+  border: 1px solid #ddd6ca;
+  box-shadow: 0 18px 46px rgba(13, 12, 12, 0.08);
+}
+
+.recruiter-header {
+  padding-bottom: 1.35rem;
+  border-bottom: 2px solid #161412;
+}
+
+.recruiter-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 5vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin: 0;
+  color: #161412;
+}
+
+.recruiter-role {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #401d21;
+}
+
+.recruiter-contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.2rem;
+  margin-top: 0.75rem;
+  font-size: 0.88rem;
+  color: #3a342f;
+}
+
+.recruiter-contact-bar a {
+  color: #401d21;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.recruiter-section {
+  margin-top: 1.65rem;
+}
+
+.recruiter-section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #161412;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #c9c1b5;
+}
+
+.recruiter-summary {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: #26221e;
+}
+
+.recruiter-item {
+  margin-bottom: 1rem;
+}
+
+.recruiter-item:last-child {
+  margin-bottom: 0;
+}
+
+.recruiter-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+}
+
+.recruiter-item-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin: 0;
+  color: #161412;
+}
+
+.recruiter-item-date {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #4a423a;
+}
+
+.recruiter-item-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #544b42;
+}
+
+.recruiter-bullets {
+  margin: 0.4rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.9rem;
+  color: #26221e;
+  display: grid;
+  gap: 0.22rem;
+}
+
+.recruiter-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}
+
+.recruiter-links a {
+  color: #401d21;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.recruiter-skills-table {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #26221e;
+}
+
+.recruiter-skill-row strong {
+  color: #161412;
+}
+
+.recruiter-note {
+  margin-top: 1.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #ddd6ca;
+  font-size: 0.78rem;
+  color: #595046;
+}
+
+@media print {
+  .recruiter-toolbar {
+    display: none !important;
+  }
+
+  .recruiter-page {
+    background: #fff;
+  }
+
+  .recruiter-sheet {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .recruiter-section {
+    break-inside: avoid;
+  }
+}

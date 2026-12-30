@@ -1,0 +1,118 @@
+/* =====================================================================
+   GLOBAL UNIVERSE PARTICLES & LIQUID-METAL NAME REVEAL STYLES
+   ===================================================================== */
+
+/* Shared fixed-position subtle universe particles behind all 6 sections */
+.universe-particles-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Keep main sections & footer above the universe canvas with subtle translucent blending */
+main#main-content,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.section {
+  background-color: rgba(8, 8, 8, 0.36);
+}
+
+.contact-section {
+  background: rgba(8, 8, 8, 0.42);
+}
+
+.hero-bg-burgundy {
+  opacity: 0.88;
+}
+
+/* Moving golden light reflection across comic eyes scene (4.10 -> 5.40s) */
+.eyes-golden-reflection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 209, 102, 0.28) 50%,
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/* Layer 40: Liquid-Metal 3D Name Reveal (exclusive to intro 10.00 -> 14.00s) */
+.liquid-reveal-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  isolation: isolate;
+  opacity: 0;
+  pointer-events: none;
+  background: #080609;
+}
+
+.liquid-reveal-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.liquid-reveal-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Lightweight SVG/CSS fallback for Liquid-Metal Reveal when WebGL is absent */
+.liquid-fallback-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, #510e20 0%, #250810 48%, #080609 100%);
+}
+
+.liquid-fallback-waves {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 60% 40% at 30% 40%, rgba(165, 75, 22, 0.32), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 70% 60%, rgba(112, 21, 40, 0.45), transparent 70%);
+  animation: silkDrift 8s ease-in-out infinite alternate;
+}
+
+@keyframes silkDrift {
+  0% { transform: translate3d(-3%, 2%, 0) scale(1); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+}
+
+.liquid-fallback-wordmark {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 11vw, 8.8rem);
+  line-height: 0.94;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  background: linear-gradient(
+    to top,
+    #ffb000 0%,
+    #ffd166 var(--liq-fill, 50%),
+    #2b2226 var(--liq-fill, 50%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(255, 176, 0, 0.28));
+}

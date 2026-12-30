@@ -1,0 +1,6 @@
+1. Open this entire extracted folder in Google Antigravity. Keep public inside it.
+2. Paste this instruction into the coding agent.
+
+Read MASTER-PROMPT.md, inspect the local assets and build the complete portfolio here. Follow the acceptance checks, start the local preview and give me its URL. Keep everything local until I approve publishing.
+
+3. Review the intro, skip button, phone layout, external links and PDF in the preview. Check the current status of both roles before publishing. The supplied public PDF omits the phone number. The project images are conceptual and the external sites have not been tested.

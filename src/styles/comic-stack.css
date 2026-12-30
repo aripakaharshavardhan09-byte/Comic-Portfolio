@@ -1,0 +1,479 @@
+/* =====================================================================
+   FULL-SCREEN COMIC RADIAL BURST, ENHANCED UNIVERSE PARTICLES,
+   AND INTERACTIVE 3D TECHNICAL STACK HYBRID SHOWCASE
+   ===================================================================== */
+
+/* --- Full-screen procedural comic radial burst background (NO right-edge seam!) --- */
+.comic-burst-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.comic-burst-gradient {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  transition: transform 0.35s var(--ease-cinematic);
+}
+
+.comic-burst-svg {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  display: block;
+  transition: transform 0.42s var(--ease-cinematic);
+}
+
+.comic-burst-breath {
+  transform-origin: 62% 50%;
+  animation: comicRadialBreath 14s ease-in-out infinite alternate;
+}
+
+@keyframes comicRadialBreath {
+  0% {
+    transform: scale(1) rotate(-0.4deg);
+  }
+  100% {
+    transform: scale(1.024) rotate(0.45deg);
+  }
+}
+
+.comic-burst-readability-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 7, 8, 0.56) 0%, rgba(7, 7, 8, 0.22) 48%, transparent 78%);
+  pointer-events: none;
+}
+
+.hero-full-comic-bg {
+  opacity: 0.92;
+}
+
+.tech-comic-bg .comic-burst-readability-mask {
+  background: linear-gradient(270deg, rgba(7, 7, 8, 0.54) 0%, rgba(7, 7, 8, 0.24) 50%, transparent 80%);
+}
+
+/* Keep hero universe canvas clearly visible behind sections while behind character face */
+.hero-comic-edition {
+  background: transparent;
+}
+
+/* --- Section 04: Interactive Hybrid Technical Stack --- */
+.tech-stack-section {
+  position: relative;
+  overflow: hidden;
+  background: rgba(7, 7, 8, 0.48);
+}
+
+.tech-hybrid-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .tech-hybrid-grid {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); /* ~45% sphere / ~55% grid */
+    gap: clamp(2rem, 3.5vw, 3.5rem);
+  }
+}
+
+/* Left 45%: 3D Technology Sphere */
+.tech-sphere-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.tech-sphere-wrap {
+  position: relative;
+  width: min(100%, 500px);
+  aspect-ratio: 1 / 1;
+  min-height: 280px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.tech-sphere-wrap:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 639px) {
+  .tech-sphere-wrap {
+    width: min(90vw, 310px);
+  }
+}
+
+.tech-sphere-halo {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(255, 176, 0, 0.16) 0%, rgba(81, 14, 32, 0.28) 52%, transparent 74%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.tech-sphere-canvas-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tech-sphere-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.tech-sphere-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  pointer-events: none;
+  filter: drop-shadow(0 0 24px rgba(255, 176, 0, 0.55));
+}
+
+.tech-sphere-nodes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sphere-node-pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: auto;
+  padding: 0.28rem 0.54rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 180, 84, 0.34);
+  background: rgba(16, 12, 15, 0.86);
+  color: #f8f5f0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sphere-node-pill:hover,
+.sphere-node-pill.is-active {
+  border-color: var(--node-color, #ffb454);
+  color: var(--node-color, #ffd98a);
+  background: rgba(38, 8, 16, 0.94);
+  box-shadow: 0 0 18px rgba(255, 176, 0, 0.36);
+}
+
+.sphere-pause-btn {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 36px;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 180, 84, 0.35);
+  background: rgba(12, 10, 12, 0.86);
+  color: #f8f5f0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.sphere-pause-btn:hover {
+  border-color: #ffb000;
+  color: #ffd98a;
+}
+
+/* Right 55%: Compact Category Filters + Logo Grid + Related Projects */
+.tech-grid-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.tech-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.tech-cat-btn {
+  min-height: 40px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 180, 84, 0.24);
+  background: rgba(16, 12, 15, 0.76);
+  color: #cac5be;
+  font-family: var(--font-ui-head);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tech-cat-btn:hover {
+  border-color: rgba(255, 180, 84, 0.62);
+  color: #f8f5f0;
+}
+
+.tech-cat-btn.is-active {
+  background: linear-gradient(180deg, #ffd166 0%, #ffb000 100%);
+  border-color: #ffb000;
+  color: #070708;
+}
+
+.tech-logo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  animation: techGridFade 0.36s var(--ease-cinematic);
+}
+
+@keyframes techGridFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 640px) {
+  .tech-logo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1320px) {
+  .tech-logo-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.tech-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 88px;
+  padding: 0.65rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 180, 84, 0.18);
+  background: rgba(16, 12, 15, 0.72);
+  color: #d5d0ca;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.26s var(--ease-cinematic),
+    border-color 0.26s ease,
+    background-color 0.26s ease,
+    box-shadow 0.26s ease;
+}
+
+.tech-tile-icon {
+  color: #d5d0ca;
+  transition: color 0.24s ease, transform 0.26s var(--ease-cinematic);
+}
+
+.tech-tile-name {
+  font-family: var(--font-ui-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #e8e4dd;
+}
+
+.tech-tile:hover,
+.tech-tile.is-hovered {
+  transform: translateY(-4px);
+  border-color: rgba(255, 180, 84, 0.72);
+  background: rgba(38, 8, 16, 0.56);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), 0 0 18px rgba(255, 176, 0, 0.14);
+}
+
+.tech-tile:hover .tech-tile-icon,
+.tech-tile.is-hovered .tech-tile-icon,
+.tech-tile.is-selected .tech-tile-icon {
+  color: var(--brand-col, #ffb000);
+  transform: scale(1.12);
+}
+
+.tech-tile.is-selected {
+  border-color: #ffb000;
+  background: linear-gradient(180deg, rgba(81, 14, 32, 0.65) 0%, rgba(16, 12, 15, 0.92) 100%);
+  box-shadow: 0 0 22px rgba(255, 176, 0, 0.22);
+}
+
+/* Selected technology detail & related projects */
+.tech-detail-box {
+  height: auto;
+}
+
+.tech-detail-inner {
+  padding: 1.15rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.tech-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tech-detail-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tech-detail-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 180, 84, 0.35);
+  background: rgba(38, 8, 16, 0.55);
+}
+
+.tech-detail-cat {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: #ffc46b;
+}
+
+.tech-detail-name {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-ui-head);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f8f5f0;
+}
+
+.tech-clear-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 180, 84, 0.3);
+  color: #d5d0ca;
+  cursor: pointer;
+}
+
+.tech-clear-btn:hover {
+  border-color: #ffb000;
+  color: #ffd98a;
+}
+
+.tech-related-label {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffc46b;
+}
+
+.tech-related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .tech-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tech-related-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 180, 84, 0.28);
+  background: rgba(16, 12, 15, 0.85);
+  color: #f8f5f0;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+}
+
+.tech-related-card:hover {
+  border-color: #ffb000;
+  background: rgba(81, 14, 32, 0.42);
+  transform: translateY(-2px);
+}
+
+.tech-related-idx {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: #ffb000;
+}
+
+.tech-related-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tech-related-copy strong {
+  font-family: var(--font-ui-head);
+  font-size: 0.9rem;
+  color: #f8f5f0;
+}
+
+.tech-related-copy span {
+  font-size: 0.76rem;
+  color: #cac5be;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-burst-breath {
+    animation: none;
+  }
+}
+
+/* --- Custom Smooth Golden Comic Cursor Layer --- */
+.comic-cursor-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: block;
+}

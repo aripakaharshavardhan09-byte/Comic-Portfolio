@@ -1,0 +1,211 @@
+/* =====================================================================
+   FINAL POLISH: Cyberpunk Burst Layer, Animated Comic Hero Background,
+   Brighter High-Contrast Card Typography (Space Grotesk / Manrope),
+   and Clean Minimal Footer (Back to Top only, bottom-right)
+   ===================================================================== */
+
+/* Layer 35: Cyberpunk Golden Energy Burst (9.70 -> 10.50s) */
+.cyberpunk-burst-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  isolation: isolate;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cyberpunk-burst-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- Homepage Animated Comic Background Layers --- */
+.hero-comic-halftone {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(255, 180, 84, 0.42) 1.15px, transparent 1.15px);
+  background-size: 16px 16px;
+  opacity: 0.055;
+  /* Fade cleanly away toward text area so left column stays razor crisp */
+  -webkit-mask-image: radial-gradient(ellipse 60% 75% at 74% 52%, black 0%, rgba(0,0,0,0.45) 55%, transparent 88%);
+  mask-image: radial-gradient(ellipse 60% 75% at 74% 52%, black 0%, rgba(0,0,0,0.45) 55%, transparent 88%);
+  transition: transform 0.35s var(--ease-cinematic);
+}
+
+.hero-comic-speedlines {
+  position: absolute;
+  top: 50%;
+  left: 74%;
+  width: min(92vw, 980px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.055;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 180, 84, 0.5) 0deg 0.8deg,
+    transparent 0.8deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(circle at center, transparent 22%, black 42%, transparent 72%);
+  mask-image: radial-gradient(circle at center, transparent 22%, black 42%, transparent 72%);
+}
+
+.hero-comic-accents {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(128deg, transparent 62%, rgba(255, 180, 84, 0.055) 62.2%, transparent 62.8%),
+    linear-gradient(112deg, transparent 74%, rgba(255, 180, 84, 0.04) 74.15%, transparent 74.6%);
+}
+
+/* --- Brighter, Crisper Card & Box Typography System --- */
+:root {
+  --font-ui-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-ui-body: 'Manrope', 'Inter', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-ui-body);
+  color: #e3dfd8;
+}
+
+.section-heading,
+.hero-title {
+  color: #f8f6f1;
+}
+
+/* Card headings — Space Grotesk Bold, crisp #F3EFE8 */
+.timeline-title,
+.skill-domain,
+.proj-strip-title,
+.case-modal-title,
+.accordion-header-title {
+  font-family: var(--font-ui-head);
+  color: #f3efe8;
+}
+
+.timeline-title {
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.skill-domain {
+  font-size: clamp(1.12rem, 1.8vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* Body text — Manrope Medium, bright #E3DFD8 / #CAC5BE */
+.about-paragraph,
+.proj-strip-summary,
+.case-study-text,
+.contact-lead {
+  font-family: var(--font-ui-body);
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+  font-weight: 500;
+  line-height: 1.64;
+  color: #e3dfd8;
+}
+
+.timeline-bullets,
+.case-study-list {
+  font-family: var(--font-ui-body);
+  font-size: clamp(0.92rem, 1.08vw, 1rem);
+  font-weight: 500;
+  line-height: 1.6;
+  color: #d6d1ca;
+}
+
+.timeline-location,
+.about-fact-value {
+  color: #cac5be;
+  font-size: 0.94rem;
+}
+
+.timeline-period,
+.project-kicker,
+.case-study-label,
+.about-fact-label,
+.contact-row-label {
+  color: #ffc46b;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* Tech tags & badges — sharper #E8E4DD, 13-14px */
+.tag,
+.skill-chip {
+  font-family: var(--font-ui-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #e8e4dd;
+  border-color: rgba(255, 180, 84, 0.24);
+}
+
+.hero-location {
+  color: #f0ece6;
+  font-family: var(--font-ui-body);
+  font-weight: 500;
+}
+
+.hero-credential-item {
+  color: #d5d0ca;
+  font-size: 0.84rem;
+}
+
+.contact-row-value {
+  color: #f3efe8;
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+
+.anim-btn,
+.btn {
+  font-family: var(--font-ui-head);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* Subtle polished card hover elevation */
+.glow-border-shell {
+  transition: transform 0.3s var(--ease-cinematic), box-shadow 0.4s var(--ease-cinematic), background-color 0.35s ease;
+}
+
+.glow-border-shell:hover {
+  transform: translateY(-3px) scale(1.008);
+}
+
+/* Don't lift the giant case study modal wrapper on hover */
+.case-modal-glow:hover {
+  transform: none;
+}
+
+/* --- Clean Minimal Footer (ONLY single Back to Top button, bottom-right!) --- */
+.site-footer-minimal {
+  padding-block: 1.5rem 2.25rem;
+  border-top: 1px solid rgba(255, 180, 84, 0.16);
+  background: rgba(8, 8, 8, 0.58);
+}
+
+.footer-minimal-inner {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: min(100%, var(--container-max));
+}
+
+.footer-minimal-inner .anim-btn:hover .anim-btn-icon {
+  transform: translateY(-3px);
+}

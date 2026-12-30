@@ -1,0 +1,44 @@
+:root {
+  /* Updated Golden-Comic / Burgundy / Obsidian color system */
+  --bg-obsidian: #080808;
+  --bg-surface: #121011;
+  --bg-surface-elevated: #1a1517;
+  --bg-oxblood: #330b16;
+  --bg-oxblood-deep: #1a050b;
+  --bg-oxblood-glow: #4a111b;
+
+  --text-ivory: #f5f1eb;
+  --text-sand: #dcd5cd;
+  --text-muted: #b9afa8;
+
+  --accent-gold: #ffb000;
+  --accent-amber: #ffb454;
+  --accent-amber-bright: #ffd166;
+  --accent-amber-deep: #e87919;
+  --accent-amber-dark: #a94b12;
+
+  --silver-bright: #f4f4f6;
+  --silver-mid: #d7d7d7;
+  --silver-dark: #6d6f74;
+
+  --border-subtle: rgba(255, 180, 84, 0.16);
+  --border-strong: rgba(255, 180, 84, 0.34);
+  --border-amber: rgba(255, 180, 84, 0.55);
+
+  /* Typography — KAFTAN & RIKING local font placeholders fall back cleanly
+     to visually compatible open-source fonts (Cinzel & Anton) */
+  --font-kaftan: 'Kaftan', 'Cinzel', Georgia, serif;
+  --font-riking: 'Riking', 'Anton', 'Barlow Condensed', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --header-height: 70px;
+  --container-max: 1380px;
+  --gutter: clamp(1rem, 4vw, 3.25rem);
+
+  /* Motion */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-strip: cubic-bezier(0.65, 0, 0.35, 1);
+}

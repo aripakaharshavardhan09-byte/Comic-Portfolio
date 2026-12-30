@@ -1,0 +1,37 @@
+{
+  "email": "mailto:aripakaharshavardhan09@gmail.com",
+  "linkedin": "https://linkedin.com/in/harsha-vardhan-aripaka-992381350",
+  "github": "https://github.com/aripakaharshavardhan09-byte",
+  "projects": [
+    {
+      "name": "Warehouse Pro",
+      "image": "/projects/Warehouse-Pro.webp",
+      "repo": "https://github.com/aripakaharshavardhan09-byte/WareHouse-pro",
+      "demo": "https://mywarehousepro.vercel.app/"
+    },
+    {
+      "name": "CHATBOT+",
+      "image": "/projects/Chatbot-Plus.webp",
+      "repo": "https://github.com/aripakaharshavardhan09-byte/CHATBOT-0",
+      "demo": "https://chatbot-0-1akf.onrender.com/"
+    },
+    {
+      "name": "SpinClean",
+      "image": "/projects/SpinClean.webp",
+      "repo": "https://github.com/aripakaharshavardhan09-byte/LAUNDRY",
+      "demo": null
+    },
+    {
+      "name": "NEON RUSH ARENA",
+      "image": "/projects/Neon-Rush-Arena.webp",
+      "repo": "https://github.com/aripakaharshavardhan09-byte/NEON-RUSH--CAR-RACING-",
+      "demo": "https://neon-rush-car-racing.onrender.com/"
+    },
+    {
+      "name": "Student Academic Management System",
+      "image": "/projects/Student-Academic-Management.webp",
+      "repo": null,
+      "demo": "https://c4gt-team-08-frontend.onrender.com/"
+    }
+  ]
+}
