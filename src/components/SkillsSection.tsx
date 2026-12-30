@@ -104,7 +104,7 @@ export default function SkillsSection({ onJumpToProject }: SkillsSectionProps) {
       aria-labelledby="skills-heading"
     >
       {/* Full-width comic radial burst background centered behind the 3D sphere */}
-      <ComicBurstBackground originX={28} originY={52} className="tech-comic-bg" />
+      <ComicBurstBackground idSuffix="tech-burst" originX={28} originY={52} className="tech-comic-bg" />
 
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <div className="section-header">

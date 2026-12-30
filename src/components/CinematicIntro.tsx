@@ -8,7 +8,8 @@ import {
 } from 'react';
 import gsap from 'gsap';
 import { FastForward, FileText, Volume2, VolumeX } from 'lucide-react';
-import { COMIC_PANELS, CONTACT, MONITOR_PANEL } from '../data/portfolio';
+import { COMIC_PANELS, CONTACT, MONITOR_PANEL, PROJECTS } from '../data/portfolio';
+import { prepareMonitor } from '../lib/monitor';
 import { assetUrl, detectWebGLSupport } from '../lib/utils';
 import { introSound } from '../lib/sound';
 import AhvLogo from './AhvLogo';
@@ -37,9 +38,8 @@ interface CinematicIntroProps {
 // Single authoritative 14.40s synchronized timeline
 const TOTAL_DURATION = 14.4;
 const COMIC_END = 5.4;
-const MONITOR_REVEAL_END = 6.0;
-const MONITOR_LIFT_END = 6.6;
-const MONITOR_END = 7.7; // 2.30s (0.30s faster!)
+const MONITOR_DURATION = 2.3;
+const MONITOR_END = 7.7; // 5.4 + 2.3
 const CORRIDOR_END = 9.7;
 const BURST_END = 10.5;
 const REVEAL_END = 14.4;
@@ -49,42 +49,6 @@ function getChapterLabel(t: number): string {
   if (t < MONITOR_END) return '02 / 04 — MONITOR PORTAL';
   if (t < BURST_END) return '03 / 04 — PROJECT UNIVERSE';
   return '04 / 04 — THE REVEAL';
-}
-
-function computeMonitorZoomTransform(
-  viewportW: number,
-  viewportH: number,
-  anchorXRatio: number,
-  anchorYRatio: number,
-  scale: number,
-  liftY = 0
-): { tx: number; ty: number } {
-  const imgAspect = 16 / 9;
-  const vpAspect = viewportW / Math.max(1, viewportH);
-
-  let renderW: number;
-  let renderH: number;
-  let offsetX: number;
-  let offsetY: number;
-
-  if (vpAspect > imgAspect) {
-    renderW = viewportW;
-    renderH = viewportW / imgAspect;
-    offsetX = 0;
-    offsetY = (viewportH - renderH) / 2;
-  } else {
-    renderH = viewportH;
-    renderW = viewportH * imgAspect;
-    offsetX = (viewportW - renderW) / 2;
-    offsetY = 0;
-  }
-
-  const anchorX = offsetX + anchorXRatio * renderW;
-  const anchorY = offsetY + anchorYRatio * renderH;
-  return {
-    tx: viewportW / 2 - anchorX * scale,
-    ty: viewportH / 2 - anchorY * scale + liftY,
-  };
 }
 
 export default function CinematicIntro({
@@ -100,7 +64,6 @@ export default function CinematicIntro({
   const dissolveRef = useRef<HTMLDivElement>(null);
   const monitorLayerRef = useRef<HTMLDivElement>(null);
   const monitorImgRef = useRef<HTMLImageElement>(null);
-  const monitorPortalRef = useRef<HTMLDivElement>(null);
   const corridorLayerRef = useRef<HTMLDivElement>(null);
   const burstLayerRef = useRef<HTMLDivElement>(null);
   const revealLayerRef = useRef<HTMLDivElement>(null);
@@ -110,6 +73,8 @@ export default function CinematicIntro({
   const corridorProgressRef = useRef(0);
   const burstProgressRef = useRef(0);
   const revealProgressRef = useRef(0);
+  const monitorProgressRef = useRef(0);
+  const monitorSeekRef = useRef<((progress: number) => number) | null>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const finishedRef = useRef(false);
   const useWebGLRef = useRef(true);
@@ -122,7 +87,7 @@ export default function CinematicIntro({
     useWebGLRef.current = ok;
     return ok;
   });
-  const [corridorMounted, setCorridorMounted] = useState(false);
+  // Mount & pre-warm Corridor3D right away so all 5 project textures decode BEFORE 7.7s!
   const [corridorActive, setCorridorActive] = useState(false);
   const [burstActive, setBurstActive] = useState(false);
   const [revealMounted, setRevealMounted] = useState(false);
@@ -185,6 +150,7 @@ export default function CinematicIntro({
     }
   }, []);
 
+  // Preload & decode comic images, monitor, ALL 5 project covers, and homepage portrait at t=0
   useEffect(() => {
     document.body.classList.add('intro-locked');
     stateRef.current = 'PRELOADING';
@@ -203,6 +169,7 @@ export default function CinematicIntro({
     const urls = [
       ...COMIC_PANELS.map((p) => assetUrl(p.src)),
       assetUrl(MONITOR_PANEL.src),
+      ...PROJECTS.map((p) => assetUrl(p.image)),
       assetUrl(CONTACT.heroPortrait),
     ];
     void Promise.allSettled(
@@ -221,6 +188,37 @@ export default function CinematicIntro({
     };
   }, [finishIntro, stopAll]);
 
+  // Prepare monitor transform helper ONCE per resize or decoded image dimension change
+  useEffect(() => {
+    const stage = monitorLayerRef.current;
+    const img = monitorImgRef.current;
+    if (!stage || !img) return;
+
+    const rebuildMonitor = () => {
+      if (stage.clientWidth > 0 && stage.clientHeight > 0) {
+        try {
+          const seek = prepareMonitor(stage, img);
+          monitorSeekRef.current = seek;
+          seek(monitorProgressRef.current);
+        } catch {
+          // Ignore zero-size transient layout
+        }
+      }
+    };
+
+    rebuildMonitor();
+    const ro = new ResizeObserver(rebuildMonitor);
+    ro.observe(stage);
+    img.addEventListener('load', rebuildMonitor);
+
+    return () => {
+      ro.disconnect();
+      img.removeEventListener('load', rebuildMonitor);
+      monitorSeekRef.current = null;
+    };
+  }, []);
+
+  // Single authoritative 14.40s GSAP master timeline (StrictMode-safe via gsap.context)
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -240,12 +238,13 @@ export default function CinematicIntro({
           pointerEvents: 'none',
         });
       });
-      for (const layer of [
-        monitorLayerRef.current,
-        corridorLayerRef.current,
-        burstLayerRef.current,
-        revealLayerRef.current,
-      ]) {
+      if (monitorLayerRef.current) {
+        gsap.set(monitorLayerRef.current, { display: 'none', visibility: 'hidden', opacity: 1 });
+      }
+      if (corridorLayerRef.current) {
+        gsap.set(corridorLayerRef.current, { display: 'block', visibility: 'visible', opacity: 0, pointerEvents: 'none' });
+      }
+      for (const layer of [burstLayerRef.current, revealLayerRef.current]) {
         if (layer) gsap.set(layer, { display: 'none', visibility: 'hidden', opacity: 0 });
       }
 
@@ -283,54 +282,57 @@ export default function CinematicIntro({
             { clipPath: 'circle(115% at 50% 48%)', duration: 0.62, ease: 'power3.out' },
             0
           );
-          tl.fromTo(img, { scale: 1.0 }, { scale: 1.065, duration: dur, ease: 'none' }, 0);
+          tl.fromTo(img, { scale: 1.0 }, { scale: 1.06, duration: dur, ease: 'none' }, 0);
         } else {
-          tl.set(el, { display: 'block', visibility: 'visible', opacity: 0 }, panel.start - 0.08);
-          tl.to(el, { opacity: 1, duration: 0.2, ease: 'power2.out' }, panel.start - 0.08);
+          tl.set(el, { display: 'block', visibility: 'visible', opacity: 0 }, panel.start - 0.06);
+          tl.to(el, { opacity: 1, duration: 0.16, ease: 'power2.out' }, panel.start - 0.06);
           tl.fromTo(
             img,
-            { scale: idx === 5 ? 1.02 : 1.0 },
-            { scale: idx === 5 ? 1.075 : 1.065, duration: dur + 0.08, ease: 'power1.out' },
-            panel.start - 0.08
+            { scale: idx === 5 ? 1.01 : 1.0 },
+            { scale: idx === 5 ? 1.06 : 1.055, duration: dur, ease: 'power1.out' },
+            panel.start - 0.06
           );
         }
 
+        // Subtle golden light reflection strictly during eyes scene (4.10 -> 5.40s)
         if (idx === 5 && eyesReflectionRef.current) {
           tl.fromTo(
             eyesReflectionRef.current,
             { xPercent: -120, opacity: 0 },
-            { xPercent: 120, opacity: 0.42, duration: 1.05, ease: 'sine.inOut' },
-            panel.start + 0.12
+            { xPercent: 120, opacity: 0.34, duration: 0.95, ease: 'sine.inOut' },
+            panel.start + 0.1
           );
-          tl.to(eyesReflectionRef.current, { opacity: 0, duration: 0.22 }, panel.end - 0.2);
+          tl.to(eyesReflectionRef.current, { opacity: 0, duration: 0.15 }, panel.end - 0.18);
         }
 
+        // Hide previous comic panel promptly after crossfade
         if (idx > 0) {
           const prevEl = comicPanelRefs.current[idx - 1];
           if (prevEl) {
-            tl.set(prevEl, { opacity: 0, visibility: 'hidden', display: 'none' }, panel.start + 0.14);
+            tl.set(prevEl, { opacity: 0, visibility: 'hidden', display: 'none' }, panel.start + 0.12);
           }
         }
 
+        // Restrained warm dissolve pulse (no bright flashes!)
         if (idx > 0 && dissolveRef.current) {
-          tl.fromTo(dissolveRef.current, { opacity: 0 }, { opacity: 0.34, duration: 0.1 }, panel.start - 0.09);
-          tl.to(dissolveRef.current, { opacity: 0, duration: 0.24 }, panel.start + 0.01);
+          tl.fromTo(dissolveRef.current, { opacity: 0 }, { opacity: 0.24, duration: 0.08 }, panel.start - 0.07);
+          tl.to(dissolveRef.current, { opacity: 0, duration: 0.2 }, panel.start + 0.01);
         }
 
         if (idx === 2) {
-          tl.to(img, { y: 6, duration: 0.05, ease: 'power4.out' }, panel.start + 0.1);
-          tl.to(img, { y: 0, duration: 0.16, ease: 'power2.out' }, panel.start + 0.15);
+          tl.to(img, { y: 5, duration: 0.05, ease: 'power4.out' }, panel.start + 0.1);
+          tl.to(img, { y: 0, duration: 0.14, ease: 'power2.out' }, panel.start + 0.15);
         }
 
         if (panel.sfx && sfx) {
           const beatTime = panel.start + 0.1;
           tl.fromTo(
             sfx,
-            { opacity: 0, scale: 0.54, rotation: panel.sfx.rotate - 8 },
-            { opacity: 1, scale: 1.04, rotation: panel.sfx.rotate, duration: 0.13, ease: 'back.out(2)' },
+            { opacity: 0, scale: 0.56, rotation: panel.sfx.rotate - 6 },
+            { opacity: 1, scale: 1.04, rotation: panel.sfx.rotate, duration: 0.12, ease: 'back.out(2)' },
             beatTime
           );
-          tl.to(sfx, { opacity: 0, scale: 1.16, y: -12, duration: 0.2 }, panel.end - 0.2);
+          tl.to(sfx, { opacity: 0, scale: 1.14, y: -10, duration: 0.18 }, panel.end - 0.18);
           tl.call(
             () => {
               if (!introSound.isEnabled()) return;
@@ -345,100 +347,76 @@ export default function CinematicIntro({
         }
       });
 
-      // 02. FASTER MONITOR ENTRY (5.40 -> 7.70s = 2.30s, 0.30s faster!)
-      tl.call(
-        () => {
-          if (finishedRef.current) return;
-          stateRef.current = 'MONITOR_TRANSITION';
-          setCorridorMounted(true);
-        },
-        [],
-        COMIC_END - 0.02
-      );
+      // 02. MONITOR PORTAL using exact supplied monitor.mjs seek() (5.40 -> 7.70s)
+      // Hard-end eyes layer BY 5.40s — NO ghosting or overlap on top of the monitor!
+      if (comicLayerRef.current) {
+        tl.to(comicLayerRef.current, { opacity: 0, duration: 0.14, ease: 'power2.in' }, COMIC_END - 0.14);
+        tl.set(comicLayerRef.current, { display: 'none', visibility: 'hidden', opacity: 0 }, COMIC_END);
+      }
 
-      if (monitorLayerRef.current && monitorImgRef.current && monitorPortalRef.current) {
-        tl.set(monitorLayerRef.current, { display: 'block', visibility: 'visible', opacity: 0 }, COMIC_END - 0.12);
-        tl.to(monitorLayerRef.current, { opacity: 1, duration: 0.28, ease: 'power2.out' }, COMIC_END - 0.1);
-
-        if (comicLayerRef.current) {
-          tl.to(comicLayerRef.current, { opacity: 0, duration: 0.2 }, COMIC_END - 0.06);
-          tl.set(comicLayerRef.current, { display: 'none', visibility: 'hidden', opacity: 0 }, COMIC_END + 0.16);
-        }
-
-        const zoomState = { p: 0 };
-        const applyMonitorTransform = () => {
-          const imgEl = monitorImgRef.current;
-          if (!imgEl) return;
-          const vw = window.innerWidth;
-          const vh = window.innerHeight;
-          const elapsed = COMIC_END + zoomState.p * (MONITOR_END - COMIC_END);
-
-          let scale = 1.0;
-          let liftY = 0;
-
-          if (elapsed <= MONITOR_REVEAL_END) {
-            const k = (elapsed - COMIC_END) / (MONITOR_REVEAL_END - COMIC_END);
-            scale = 1.0 + k * 0.07;
-          } else if (elapsed <= MONITOR_LIFT_END) {
-            const k = gsap.parseEase('power2.inOut')(
-              (elapsed - MONITOR_REVEAL_END) / (MONITOR_LIFT_END - MONITOR_REVEAL_END)
-            );
-            scale = 1.07 + k * 0.38;
-            liftY = k * Math.min(28, vh * 0.032);
-          } else {
-            const k = gsap.parseEase('power3.in')(
-              (elapsed - MONITOR_LIFT_END) / (MONITOR_END - MONITOR_LIFT_END)
-            );
-            const targetScale = vw < vh ? 6.8 : 5.4;
-            scale = 1.45 + k * (targetScale - 1.45);
-            liftY = (1 - k) * Math.min(28, vh * 0.032);
-          }
-
-          const { tx, ty } = computeMonitorZoomTransform(
-            vw,
-            vh,
-            MONITOR_PANEL.anchorXRatio,
-            MONITOR_PANEL.anchorYRatio,
-            scale,
-            liftY
-          );
-          imgEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        };
-
-        tl.call(applyMonitorTransform, [], COMIC_END - 0.12);
-        tl.to(
-          zoomState,
-          { p: 1, duration: MONITOR_END - COMIC_END, ease: 'none', onUpdate: applyMonitorTransform },
-          COMIC_END
+      if (monitorLayerRef.current && monitorImgRef.current) {
+        tl.set(
+          monitorLayerRef.current,
+          { display: 'block', visibility: 'visible', opacity: 1 },
+          COMIC_END - 0.14
         );
-
-        tl.fromTo(
-          monitorPortalRef.current,
-          { opacity: 0 },
-          { opacity: 0.96, duration: 0.56, ease: 'power2.in' },
-          MONITOR_END - 0.58
+        tl.call(
+          () => {
+            if (finishedRef.current) return;
+            stateRef.current = 'MONITOR_TRANSITION';
+            const stage = monitorLayerRef.current;
+            const img = monitorImgRef.current;
+            if (stage && img && !monitorSeekRef.current && stage.clientWidth > 0 && stage.clientHeight > 0) {
+              monitorSeekRef.current = prepareMonitor(stage, img);
+            }
+            monitorProgressRef.current = 0;
+            monitorSeekRef.current?.(0);
+          },
+          [],
+          COMIC_END - 0.14
         );
       }
 
-      // 03. 3D PROJECT CORRIDOR (7.70 -> 9.70s)
+      // Drive prepareMonitor's seek() cleanly from the master timeline (zero extra loops, zero flash!)
+      const monState = { p: 0 };
+      tl.to(
+        monState,
+        {
+          p: 1,
+          duration: MONITOR_DURATION,
+          ease: 'none',
+          onUpdate: () => {
+            monitorProgressRef.current = monState.p;
+            const fade = monitorSeekRef.current ? monitorSeekRef.current(monState.p) : Math.max(0, (monState.p - 0.8) / 0.2);
+            if (corridorLayerRef.current) {
+              corridorLayerRef.current.style.opacity = fade.toFixed(3);
+            }
+          },
+        },
+        COMIC_END
+      );
+
+      // Start Corridor3D RAF slightly ahead of crossfade (t = 7.15s) so its first frame is crisp!
       tl.call(
         () => {
           if (finishedRef.current) return;
-          stateRef.current = 'PROJECT_CORRIDOR';
           setCorridorActive(true);
           setRevealMounted(true);
         },
         [],
-        MONITOR_END - 0.04
+        MONITOR_END - 0.55
       );
 
+      // 03. 3D PROJECT CORRIDOR (7.70 -> 9.70s)
+      tl.call(() => {
+        if (!finishedRef.current) stateRef.current = 'PROJECT_CORRIDOR';
+      }, [], MONITOR_END);
+
       if (corridorLayerRef.current) {
-        tl.set(corridorLayerRef.current, { display: 'block', visibility: 'visible', opacity: 0 }, MONITOR_END - 0.08);
-        tl.to(corridorLayerRef.current, { opacity: 1, duration: 0.36, ease: 'power2.out' }, MONITOR_END - 0.06);
+        tl.set(corridorLayerRef.current, { opacity: 1 }, MONITOR_END);
       }
       if (monitorLayerRef.current) {
-        tl.to(monitorLayerRef.current, { opacity: 0, duration: 0.32 }, MONITOR_END + 0.05);
-        tl.set(monitorLayerRef.current, { display: 'none', visibility: 'hidden', opacity: 0 }, MONITOR_END + 0.38);
+        tl.set(monitorLayerRef.current, { display: 'none', visibility: 'hidden' }, MONITOR_END + 0.05);
       }
 
       const p3State = { p: 0 };
@@ -457,16 +435,12 @@ export default function CinematicIntro({
         MONITOR_END
       );
 
-      // 04. CYBERPUNK GOLDEN ENERGY BURST (9.70 -> 10.50s = 0.80s)
-      tl.call(
-        () => {
-          if (finishedRef.current) return;
-          stateRef.current = 'CYBERPUNK_BURST';
-          setBurstActive(true);
-        },
-        [],
-        CORRIDOR_END - 0.02
-      );
+      // 04. CYBERPUNK GOLDEN ENERGY BURST (9.70 -> 10.50s)
+      tl.call(() => {
+        if (finishedRef.current) return;
+        stateRef.current = 'CYBERPUNK_BURST';
+        setBurstActive(true);
+      }, [], CORRIDOR_END - 0.02);
 
       if (burstLayerRef.current) {
         tl.set(burstLayerRef.current, { display: 'block', visibility: 'visible', opacity: 1 }, CORRIDOR_END - 0.02);
@@ -479,9 +453,7 @@ export default function CinematicIntro({
           p: 1,
           duration: BURST_END - CORRIDOR_END,
           ease: 'none',
-          onUpdate: () => {
-            burstProgressRef.current = burstState.p;
-          },
+          onUpdate: () => { burstProgressRef.current = burstState.p; },
         },
         CORRIDOR_END
       );
@@ -491,18 +463,13 @@ export default function CinematicIntro({
         tl.set(corridorLayerRef.current, { display: 'none', visibility: 'hidden', opacity: 0 }, CORRIDOR_END + 0.52);
       }
 
-      // 05. LIQUID-METAL 3D NAME REVEAL (10.50 -> 14.40s)
-      // Burst shockwave reveals 3D letter silhouettes seamlessly!
-      tl.call(
-        () => {
-          if (finishedRef.current) return;
-          stateRef.current = 'LIQUID_NAME_REVEAL';
-          setRevealActive(true);
-          setCorridorActive(false);
-        },
-        [],
-        BURST_END - 0.34
-      );
+      // 05. SMOOTH DOT-FREE LIQUID-METAL NAME REVEAL (10.50 -> 14.40s)
+      tl.call(() => {
+        if (finishedRef.current) return;
+        stateRef.current = 'LIQUID_NAME_REVEAL';
+        setRevealActive(true);
+        setCorridorActive(false);
+      }, [], BURST_END - 0.34);
 
       if (revealLayerRef.current) {
         tl.set(revealLayerRef.current, { display: 'block', visibility: 'visible', opacity: 0 }, BURST_END - 0.32);
@@ -530,21 +497,21 @@ export default function CinematicIntro({
 
       // Direct seamless dissolve into homepage hero (13.60 -> 14.40s) — NO duplicate name!
       if (revealLayerRef.current) {
-        tl.to(
-          revealLayerRef.current,
-          { opacity: 0.12, duration: 0.78, ease: 'power2.inOut' },
-          REVEAL_END - 0.8
-        );
+        tl.to(revealLayerRef.current, { opacity: 0.1, duration: 0.78, ease: 'power2.inOut' }, REVEAL_END - 0.8);
       }
 
       if (import.meta.env.DEV) {
-        (window as unknown as { __INTRO_SEEK__?: (sec: number) => void }).__INTRO_SEEK__ = (
-          sec: number
-        ) => {
+        (window as unknown as { __INTRO_SEEK__?: (sec: number) => void }).__INTRO_SEEK__ = (sec: number) => {
           tl.pause(Math.max(0, Math.min(TOTAL_DURATION, sec)), false);
           clock.t = sec;
           syncHudAtTime(sec);
-          if (sec >= COMIC_END) setCorridorMounted(true);
+          if (sec >= COMIC_END && sec <= MONITOR_END) {
+            const p = (sec - COMIC_END) / MONITOR_DURATION;
+            monitorProgressRef.current = p;
+            const fade = monitorSeekRef.current ? monitorSeekRef.current(p) : Math.max(0, (p - 0.8) / 0.2);
+            if (corridorLayerRef.current) corridorLayerRef.current.style.opacity = fade.toFixed(3);
+            if (p >= 0.72) setCorridorActive(true);
+          }
           if (sec >= MONITOR_END && sec < CORRIDOR_END) setCorridorActive(true);
           if (sec >= CORRIDOR_END && sec <= BURST_END) {
             setBurstActive(true);
@@ -618,6 +585,7 @@ export default function CinematicIntro({
       </div>
 
       <div className="intro-stage">
+        {/* Layer 10: Comic scenes 01..06 (ends cleanly BY 5.40s!) */}
         <div ref={comicLayerRef} className="comic-layer" aria-hidden="true">
           {COMIC_PANELS.map((panel, idx) => (
             <div
@@ -653,38 +621,37 @@ export default function CinematicIntro({
           <div ref={dissolveRef} className="gold-dissolve" />
         </div>
 
+        {/* Layer 20: Solid dark opaque Monitor Portal (driven by exact monitor.mjs prepareMonitor!) */}
         <div ref={monitorLayerRef} className="monitor-layer" aria-hidden="true">
           <img
             ref={monitorImgRef}
             src={assetUrl(MONITOR_PANEL.src)}
             alt=""
-            className="monitor-zoom-img"
             decoding="async"
           />
-          <div ref={monitorPortalRef} className="monitor-amber-portal" />
         </div>
 
+        {/* Layer 30: Pre-mounted & warmed 3D Project Corridor (fades smoothly over monitor via seek() fade!) */}
         <div ref={corridorLayerRef} className="corridor-layer" aria-hidden="true">
-          {corridorMounted &&
-            (useWebGL ? (
-              <Suspense fallback={<CorridorFallback progress={fallbackCorridorP} />}>
-                <LazyCorridor3D
-                  progressRef={corridorProgressRef}
-                  active={corridorActive}
-                  onFallback={handleWebGLFallback}
-                />
-              </Suspense>
-            ) : (
-              <CorridorFallback progress={fallbackCorridorP} />
-            ))}
+          {useWebGL ? (
+            <Suspense fallback={<CorridorFallback progress={fallbackCorridorP} />}>
+              <LazyCorridor3D
+                progressRef={corridorProgressRef}
+                active={corridorActive}
+                onFallback={handleWebGLFallback}
+              />
+            </Suspense>
+          ) : (
+            <CorridorFallback progress={fallbackCorridorP} />
+          )}
         </div>
 
-        {/* Layer 35 — Cyberpunk Golden Energy Burst (9.70 -> 10.50s) */}
+        {/* Layer 35: Cyberpunk Golden Energy Burst */}
         <div ref={burstLayerRef} className="cyberpunk-burst-layer" aria-hidden="true">
           <CyberpunkBurst progressRef={burstProgressRef} active={burstActive} />
         </div>
 
-        {/* Layer 40 — Liquid-Metal 3D Name Reveal (10.50 -> 14.40s) */}
+        {/* Layer 40: Spotless Dot-Free Liquid-Metal Name Reveal */}
         <div ref={revealLayerRef} className="liquid-reveal-layer" aria-hidden="true">
           {revealMounted &&
             (useWebGL ? (

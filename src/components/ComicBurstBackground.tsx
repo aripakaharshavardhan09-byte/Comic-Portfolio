@@ -7,6 +7,8 @@ interface ComicBurstBackgroundProps {
   /** Subtle pointer parallax offsets (px) */
   parallaxX?: number;
   parallaxY?: number;
+  /** Unique suffix for SVG pattern/gradient IDs to prevent duplicate-ID conflicts */
+  idSuffix?: string;
   className?: string;
 }
 
@@ -25,10 +27,12 @@ export default function ComicBurstBackground({
   originY = 50,
   parallaxX = 0,
   parallaxY = 0,
+  idSuffix,
   className = '',
 }: ComicBurstBackgroundProps) {
-  const patternId = `comic-halftone-${Math.round(originX)}-${Math.round(originY)}`;
-  const gradId = `comic-ray-gold-${Math.round(originX)}`;
+  const suffix = idSuffix ?? `${Math.round(originX)}-${Math.round(originY)}`;
+  const patternId = `comic-halftone-${suffix}`;
+  const gradId = `comic-ray-gold-${suffix}`;
 
   const { wedges, lines, accents } = useMemo(() => {
     const cx = (originX / 100) * 1600;

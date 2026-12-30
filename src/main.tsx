@@ -27,6 +27,7 @@ import './styles/refinements.css';
 import './styles/universe.css';
 import './styles/final-polish.css';
 import './styles/comic-stack.css';
+import './styles/comic.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

@@ -359,6 +359,7 @@ export default function App() {
         >
           {/* Full-screen animated comic radial burst background across ENTIRE hero viewport */}
           <ComicBurstBackground
+            idSuffix="hero-burst"
             originX={63}
             originY={50}
             parallaxX={heroPointer.active ? heroPointer.x : 0}

@@ -1,0 +1,52 @@
+/* Load after global SVG resets. The original -14% inset needs 128% width. */
+.hero-full-comic-bg.comic-burst-bg,
+.tech-comic-bg.comic-burst-bg,
+.global-comic-backdrop.comic-burst-bg {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.global-comic-backdrop.comic-burst-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-full-comic-bg .comic-burst-svg,
+.tech-comic-bg .comic-burst-svg,
+.global-comic-backdrop .comic-burst-svg {
+  position: absolute;
+  inset: -14% auto auto -14%;
+  width: 128%;
+  height: 128%;
+  max-width: none;
+  max-inline-size: none;
+  display: block;
+}
+
+.hero-full-comic-bg .comic-burst-gradient,
+.tech-comic-bg .comic-burst-gradient,
+.global-comic-backdrop .comic-burst-gradient {
+  position: absolute;
+  inset: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  max-width: none;
+}
+
+/* Solid dark backing for monitor stage so no scene ever leaks behind or through */
+.monitor-layer {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #080808;
+}
+
+/* Keep technical stack burst seamless & avoid doubling heavy opacity */
+.tech-comic-bg {
+  opacity: 0.72;
+}
