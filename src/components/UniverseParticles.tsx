@@ -55,12 +55,13 @@ export default function UniverseParticles() {
       if (w >= 1440) return 520; // large desktop: 450-650
       if (w >= 1024) return 360; // laptop: 300-450
       if (w >= 640) return 220; // tablet: 180-280
-      return 120; // mobile: 90-160
+      return 64; // lightweight mobile density for smooth scrolling
     };
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let isMobile = width < 640;
+    let dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     let stars: Star[] = [];
     let shooter: ShootingStar | null = null;
     let nextShooterAt = 9 + Math.random() * 6;
@@ -68,7 +69,8 @@ export default function UniverseParticles() {
     const initStars = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      isMobile = width < 640;
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -111,7 +113,7 @@ export default function UniverseParticles() {
           layer,
           offX: 0,
           offY: 0,
-          hasGlow: layer === 2 && r > 1.6,
+          hasGlow: !isMobile && layer === 2 && r > 1.6,
         };
       });
     };
@@ -251,7 +253,13 @@ export default function UniverseParticles() {
         rafId = null;
         return;
       }
-      const dt = Math.min(0.05, (nowMs - lastMs) / 1000);
+      const elapsedMs = nowMs - lastMs;
+      // Gently cap mobile background starfield to ~30fps so touch scrolling stays silky
+      if (isMobile && elapsedMs < 32) {
+        rafId = window.requestAnimationFrame(loop);
+        return;
+      }
+      const dt = Math.min(0.05, elapsedMs / 1000);
       lastMs = nowMs;
       drawFrame(nowMs / 1000, dt);
       rafId = window.requestAnimationFrame(loop);

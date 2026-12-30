@@ -10,7 +10,7 @@ import gsap from 'gsap';
 import { FastForward, FileText, Volume2, VolumeX } from 'lucide-react';
 import { COMIC_PANELS, CONTACT, MONITOR_PANEL, PROJECTS } from '../data/portfolio';
 import { prepareMonitor } from '../lib/monitor';
-import { assetUrl, detectWebGLSupport } from '../lib/utils';
+import { assetUrl, detectWebGLSupport, isMobileViewport } from '../lib/utils';
 import { introSound } from '../lib/sound';
 import AhvLogo from './AhvLogo';
 import CorridorFallback from './CorridorFallback';
@@ -143,8 +143,10 @@ export default function CinematicIntro({
 
   const syncHudAtTime = useCallback((t: number) => {
     const clamped = Math.max(0, Math.min(TOTAL_DURATION, t));
-    setElapsedLabel(`${clamped.toFixed(1).padStart(4, '0')}S`);
-    setChapterLabel(getChapterLabel(clamped));
+    const nextElapsed = `${clamped.toFixed(1).padStart(4, '0')}S`;
+    const nextChapter = getChapterLabel(clamped);
+    setElapsedLabel((prev) => (prev === nextElapsed ? prev : nextElapsed));
+    setChapterLabel((prev) => (prev === nextChapter ? prev : nextChapter));
     if (progressFillRef.current) {
       progressFillRef.current.style.transform = `scaleX(${clamped / TOTAL_DURATION})`;
     }
@@ -166,22 +168,39 @@ export default function CinematicIntro({
     void import('./Corridor3D').catch(() => setUseWebGL(false));
     void import('./LiquidMetalReveal').catch(() => setUseWebGL(false));
 
-    const urls = [
+    const mobile = isMobileViewport();
+    const immediateUrls = [
       ...COMIC_PANELS.map((p) => assetUrl(p.src)),
       assetUrl(MONITOR_PANEL.src),
+    ];
+    const deferredUrls = [
       ...PROJECTS.map((p) => assetUrl(p.image)),
       assetUrl(CONTACT.heroPortrait),
     ];
-    void Promise.allSettled(
-      urls.map(async (src) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
-        if (typeof img.decode === 'function') await img.decode();
-      })
-    );
+
+    const decodeBatch = (list: string[]) => {
+      void Promise.allSettled(
+        list.map(async (src) => {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = src;
+          if (typeof img.decode === 'function') await img.decode();
+        })
+      );
+    };
+
+    let deferredTimer: number | null = null;
+    if (mobile) {
+      // On mobile phones, decode intro scenes first so Panel 01 starts lag-free,
+      // then warm project covers & hero portrait gently in the background.
+      decodeBatch(immediateUrls);
+      deferredTimer = window.setTimeout(() => decodeBatch(deferredUrls), 650);
+    } else {
+      decodeBatch([...immediateUrls, ...deferredUrls]);
+    }
 
     return () => {
+      if (deferredTimer !== null) window.clearTimeout(deferredTimer);
       document.body.classList.remove('intro-locked');
       window.removeEventListener('keydown', onKeyDown);
       stopAll();

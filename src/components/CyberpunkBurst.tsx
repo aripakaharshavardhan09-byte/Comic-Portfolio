@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isMobileViewport } from '../lib/utils';
 
 interface CyberpunkBurstProps {
   /** Normalized progress inside burst window [0..1] (maps to 9.70s -> 10.50s) */
@@ -38,14 +39,15 @@ export default function CyberpunkBurst({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const mobile = isMobileViewport();
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -56,11 +58,12 @@ export default function CyberpunkBurst({
     window.addEventListener('resize', resize);
 
     const maxDim = Math.max(width, height);
-    const particles: BurstParticle[] = Array.from({ length: 78 }, (_, i) => {
+    const count = mobile ? 40 : 78;
+    const particles: BurstParticle[] = Array.from({ length: count }, (_, i) => {
       const kind: BurstParticle['kind'] =
         i % 5 === 0 ? 'shard' : i % 2 === 0 ? 'streak' : 'spark';
       return {
-        angle: (i / 78) * Math.PI * 2 + (Math.random() - 0.5) * 0.22,
+        angle: (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22,
         startR: (0.28 + Math.random() * 0.34) * maxDim,
         maxOutR: (0.35 + Math.random() * 0.45) * maxDim,
         speed: 0.75 + Math.random() * 0.5,

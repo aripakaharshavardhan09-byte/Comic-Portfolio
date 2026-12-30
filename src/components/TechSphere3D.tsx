@@ -91,13 +91,13 @@ export default function TechSphere3D({
     if (useWebGL) {
       try {
         renderer = new THREE.WebGLRenderer({
-          antialias: true,
+          antialias: !mobile,
           alpha: true,
           powerPreference: 'high-performance',
         });
         const w = Math.max(1, host.clientWidth || 420);
         const h = Math.max(1, host.clientHeight || 420);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+        renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(w, h);
         renderer.setClearColor(0x000000, 0);
         renderer.domElement.className = 'tech-sphere-canvas';
@@ -130,7 +130,7 @@ export default function TechSphere3D({
           { r: 1.48, tiltX: Math.PI * 0.14, tiltZ: 0.9, opacity: 0.24 },
         ];
         for (const cfg of ringConfigs) {
-          const rGeo = new THREE.TorusGeometry(cfg.r, 0.009, 8, 96);
+          const rGeo = new THREE.TorusGeometry(cfg.r, 0.009, mobile ? 6 : 8, mobile ? 48 : 96);
           const rMat = new THREE.MeshBasicMaterial({
             color: '#FFD98A',
             transparent: true,
@@ -164,13 +164,13 @@ export default function TechSphere3D({
     const ro = new ResizeObserver(onResize);
     ro.observe(wrap);
 
-    let inView = true;
+    let inView = false;
     const io = new IntersectionObserver(
       (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
+        inView = entries[0]?.isIntersecting ?? false;
         if (inView && !document.hidden && rafId === null) startLoop();
       },
-      { threshold: 0.05 }
+      { threshold: 0.05, rootMargin: '200px 0px' }
     );
     io.observe(wrap);
 

@@ -4,7 +4,7 @@ import { FontLoader, type FontData } from 'three/examples/jsm/loaders/FontLoader
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import helvetikerBold from 'three/examples/fonts/helvetiker_bold.typeface.json';
 import { PROJECTS } from '../data/portfolio';
-import { assetUrl } from '../lib/utils';
+import { assetUrl, isMobileViewport } from '../lib/utils';
 
 export interface Corridor3DProps {
   /** Normalized progress inside phase 3 (0 = corridor start at 8s, 1 = title reveal hold at 11s) */
@@ -15,7 +15,7 @@ export interface Corridor3DProps {
   onFallback: () => void;
 }
 
-function createBrushedMetalTextures(): {
+function createBrushedMetalTextures(mobile: boolean): {
   map: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
   roughnessMap: THREE.CanvasTexture;
@@ -50,8 +50,9 @@ function createBrushedMetalTextures(): {
   rctx.fillStyle = '#525252';
   rctx.fillRect(0, 0, width, height);
 
-  // Horizontal brushed hairline streaks
-  for (let i = 0; i < 900; i++) {
+  // Horizontal brushed hairline streaks (lighter on mobile for instant startup)
+  const streakCount = mobile ? 220 : 900;
+  for (let i = 0; i < streakCount; i++) {
     const y = Math.random() * height;
     const alpha = 0.03 + Math.random() * 0.09;
     const shade = Math.random() > 0.5 ? 255 : 100;
@@ -221,11 +222,12 @@ export default function Corridor3D({ progressRef, active, onFallback }: Corridor
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    const mobile = isMobileViewport();
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !mobile,
         alpha: false,
         powerPreference: 'high-performance',
       });
@@ -255,7 +257,7 @@ export default function Corridor3D({ progressRef, active, onFallback }: Corridor
     );
     camera.position.set(0, 0.15, 9.2);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(initialSize.width, initialSize.height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -294,7 +296,7 @@ export default function Corridor3D({ progressRef, active, onFallback }: Corridor
     scene.add(leftRim);
 
     // Brushed metal PBR material for extruded HARSHA VARDHAN title
-    const metalMaps = createBrushedMetalTextures();
+    const metalMaps = createBrushedMetalTextures(mobile);
     disposables.push(() => {
       metalMaps.map.dispose();
       metalMaps.bumpMap.dispose();
@@ -500,12 +502,12 @@ export default function Corridor3D({ progressRef, active, onFallback }: Corridor
       font,
       size: 2.35,
       depth: 4.8,
-      curveSegments: 8,
+      curveSegments: mobile ? 4 : 8,
       bevelEnabled: true,
       bevelThickness: 0.16,
       bevelSize: 0.06,
       bevelOffset: 0,
-      bevelSegments: 4,
+      bevelSegments: mobile ? 2 : 4,
     };
 
     const harshaGeo = new TextGeometry('HARSHA', textOpts);
@@ -542,7 +544,7 @@ export default function Corridor3D({ progressRef, active, onFallback }: Corridor
       const { width, height } = getSize();
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(width, height);
     };
     window.addEventListener('resize', handleResize);

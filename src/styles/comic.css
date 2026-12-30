@@ -50,3 +50,142 @@
 .tech-comic-bg {
   opacity: 0.72;
 }
+
+/* ==========================================================================
+   MOBILE PERFORMANCE & RESPONSIVE TUNING (strictly <= 767px; laptop/desktop untouched!)
+   Eliminates mobile GPU blur stalls, VRAM pressure & touch scroll stutter.
+   ========================================================================== */
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Avoid expensive continuous backdrop-filter compositing on mobile scroll */
+  .site-header.scrolled,
+  .mobile-drawer,
+  .intro-btn,
+  .social-rail-link,
+  .case-modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .site-header.scrolled {
+    background: rgba(10, 9, 10, 0.94);
+  }
+
+  .mobile-drawer {
+    background: rgba(10, 9, 10, 0.97);
+  }
+
+  .intro-btn {
+    background: rgba(12, 10, 11, 0.88);
+  }
+
+  .social-rail-link {
+    background: rgba(14, 11, 12, 0.9);
+  }
+
+  .case-modal-backdrop {
+    background: rgba(6, 5, 6, 0.92);
+  }
+
+  /* Soften large GPU blur layers on mobile to keep scrolling silky at 60fps */
+  .hero-ambient-glow,
+  .hero-portrait-aura,
+  .hero-char-glow-burgundy,
+  .hero-char-glow-amber,
+  .about-golden-aura,
+  .tech-sphere-halo {
+    filter: blur(8px) !important;
+  }
+
+  /* Keep project strip & card blurred backing lightweight on mobile */
+  .strip-collapsed-bg {
+    filter: blur(6px) brightness(0.28) saturate(0.75) !important;
+  }
+
+  .project-media-bg {
+    filter: blur(8px) brightness(0.42) !important;
+  }
+
+  /* Reduce stacked drop-shadow rasterization cost on mobile */
+  .comic-sfx {
+    filter: drop-shadow(0 4px 0 #260b0e) !important;
+  }
+
+  .hero-character-foreground {
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.55)) !important;
+  }
+
+  /* Avoid promoting all 6 full-screen comic panels to GPU VRAM simultaneously */
+  .comic-panel {
+    will-change: opacity;
+  }
+
+  /* Keep full-screen comic SVG crisp without excessive mobile compositor cost */
+  .hero-film-grain {
+    display: none;
+  }
+
+  /* Ensure comfortable mobile stacking & zero horizontal overflow */
+  .hero-comic-grid,
+  .hero-comic-col,
+  .hero-copy-comic {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .hero-role-stack {
+    gap: 6px;
+  }
+
+  .hero-role-pill {
+    font-size: 11px;
+    padding: 5px 9px;
+    white-space: normal;
+  }
+
+  .hero-visual-stack {
+    transform: none !important;
+  }
+
+  .hero-matrix-circle-box {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  /* Keep intro controls compact and uncrowded on narrow phone screens */
+  .intro-hud-top {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .intro-controls {
+    gap: 6px;
+  }
+
+  .intro-btn {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  /* Keep Tech Stack sphere & cards cleanly sized inside phone width */
+  .tech-hybrid-grid {
+    gap: 1.5rem;
+  }
+
+  .tech-sphere-wrap {
+    max-width: 320px;
+    margin-inline: auto;
+  }
+}

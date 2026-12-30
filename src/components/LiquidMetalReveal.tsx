@@ -198,7 +198,7 @@ export default function LiquidMetalReveal({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !mobile,
         alpha: false,
         powerPreference: 'high-performance',
       });
@@ -218,7 +218,7 @@ export default function LiquidMetalReveal({
     const camera = new THREE.PerspectiveCamera(42, init.w / init.h, 0.1, 100);
     camera.position.set(0, 0, 18);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+    renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(init.w, init.h);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
@@ -260,12 +260,12 @@ export default function LiquidMetalReveal({
       font,
       size: 1.58,
       depth: 0.54,
-      curveSegments: mobile ? 6 : 10,
+      curveSegments: mobile ? 4 : 10,
       bevelEnabled: true,
       bevelThickness: 0.068,
       bevelSize: 0.03,
       bevelOffset: 0,
-      bevelSegments: mobile ? 3 : 5,
+      bevelSegments: mobile ? 2 : 5,
     };
 
     const isPortrait = init.w / init.h < 0.85;

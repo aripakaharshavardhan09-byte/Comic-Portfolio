@@ -337,8 +337,8 @@ export default function App() {
         onOpenRecruiter={openRecruiterView}
       />
 
-      {/* Global subtle universe particle system across ALL 6 sections */}
-      <UniverseParticles />
+      {/* Global subtle universe particle system across ALL 6 sections (mounted once intro finishes) */}
+      {!showIntro && <UniverseParticles />}
 
       {/* Smooth lag-free golden comic cursor effect (auto-disabled on touch & reduced motion) */}
       <ComicCursor />

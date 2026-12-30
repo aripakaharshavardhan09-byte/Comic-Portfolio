@@ -58,7 +58,8 @@ export default function HeroComicPortrait({
       {/* Layer 1: Restrained burgundy + golden ambient glow */}
       <div className="hero-ambient-glow" aria-hidden="true" />
 
-      {/* Layer 2: Permanent golden dot-matrix circle (strictly BEHIND character!) */}
+      {/* Layer 2: Permanent golden dot-matrix circle (strictly BEHIND character!)
+          Deferred while intro overlay is active so no extra WebGL context runs on load. */}
       <div
         ref={circleWrapRef}
         className="hero-matrix-circle-box"
@@ -67,7 +68,9 @@ export default function HeroComicPortrait({
         }}
         aria-hidden="true"
       >
-        <GoldenCircleParticles pointerRef={circlePointerRef} playKey={playKey} />
+        {!hidden && (
+          <GoldenCircleParticles pointerRef={circlePointerRef} playKey={playKey} />
+        )}
       </div>
 
       {/* Layer 3: Extracted transparent comic character (~122% of circle diameter)

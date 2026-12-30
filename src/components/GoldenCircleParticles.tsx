@@ -139,7 +139,7 @@ export default function GoldenCircleParticles({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !mobile,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -157,7 +157,7 @@ export default function GoldenCircleParticles({
     });
 
     const init = getSize();
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+    const dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(init.w, init.h);
     renderer.setClearColor(0x000000, 0);
@@ -166,9 +166,9 @@ export default function GoldenCircleParticles({
     host.appendChild(renderer.domElement);
 
     // Regular 2D square grid clipped cleanly to circular radius!
-    // Desktop: ~56 cells across ~500px => ~9px spacing, ~3.4px dot diameter (clear dark gaps!)
-    // Mobile: ~44 cells across ~300px => ~6.8px spacing, ~2.2px dot diameter
-    const cells = mobile ? 44 : 58;
+    // Desktop: ~58 cells across ~500px => ~9px spacing, ~3.4px dot diameter (clear dark gaps!)
+    // Mobile: ~36 cells across ~300px => ~8.3px spacing, ~2.8px dot diameter (~1000 crisp dots)
+    const cells = mobile ? 36 : 58;
     const circleRadius = 0.96;
     const ndcSpacing = 2.0 / cells;
 
@@ -254,7 +254,7 @@ export default function GoldenCircleParticles({
 
     const onResize = () => {
       const { w, h } = getSize();
-      const nextDpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+      const nextDpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h);
       uniforms.uPixelRatio.value = nextDpr;
